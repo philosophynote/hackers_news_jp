@@ -30,7 +30,7 @@
   - Write unit tests for content scraping with mock HTML
   - _Requirements: 3.1, 3.2, 4.3_
 
-- [ ] 5. Build AI summarization service
+- [x] 5. Build AI summarization service
 
   - Implement SummarizationService with OpenAI API integration
   - Create Japanese-specific prompts for tech content summarization
