@@ -46,7 +46,7 @@
   - Write unit tests for cache operations
   - _Requirements: 4.1, 4.2, 5.1, 5.2_
 
-- [ ] 7. Build Express.js API endpoints
+- [x] 7. Build Express.js API endpoints
 
   - Create GET /api/stories endpoint to fetch and process top stories
   - Implement POST /api/refresh endpoint for manual refresh

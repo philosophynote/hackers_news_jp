@@ -8,12 +8,27 @@ export class SummarizationServiceImpl implements SummarizationService {
   private openai: OpenAI;
 
   constructor(apiKey?: string) {
-    this.openai = new OpenAI({
-      apiKey: apiKey || process.env.OPENAI_API_KEY,
-    });
+    const key = apiKey || process.env.OPENAI_API_KEY;
+    
+    if (!key || key === 'your_openai_api_key_here') {
+      console.warn('OpenAI API key not configured. Using mock responses for development.');
+      this.openai = new OpenAI({
+        apiKey: 'mock-key-for-development',
+      });
+    } else {
+      this.openai = new OpenAI({
+        apiKey: key,
+      });
+    }
   }
 
   async generateJapaneseSummary(content: string, title: string): Promise<string> {
+    // Check if we're using a mock API key for development
+    const apiKey = process.env.OPENAI_API_KEY;
+    if (!apiKey || apiKey === 'your_openai_api_key_here' || apiKey === 'mock-key-for-development') {
+      return this.generateMockSummary(title, content);
+    }
+
     try {
       const prompt = this.createJapanesePrompt(content, title);
       
@@ -55,6 +70,12 @@ export class SummarizationServiceImpl implements SummarizationService {
 ${content.substring(0, 3000)}
 
 要約は簡潔で分かりやすく、日本の技術者にとって有用な情報を含めてください。`;
+  }
+
+  private generateMockSummary(title: string, content: string): string {
+    // Generate a simple mock summary for development
+    const contentPreview = content.substring(0, 200).replace(/\s+/g, ' ').trim();
+    return `【開発用モック要約】${title} - この記事では${contentPreview}について説明されています。技術的な詳細や実装方法について詳しく解説されており、開発者にとって有用な情報が含まれています。`;
   }
 
   private generateFallbackSummary(title: string): string {

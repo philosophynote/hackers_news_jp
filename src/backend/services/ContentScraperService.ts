@@ -149,10 +149,12 @@ export class ContentScraperServiceImpl implements ContentScraperService {
       });
 
       // Wait a bit for dynamic content to load
-      await page.waitForTimeout(2000);
+      await new Promise(resolve => setTimeout(resolve, 2000));
 
       // Extract content using the same selectors as Cheerio
       const content = await page.evaluate(() => {
+        const doc = (globalThis as any).document;
+        
         // Remove unwanted elements
         const unwantedSelectors = [
           "script",
@@ -165,9 +167,12 @@ export class ContentScraperServiceImpl implements ContentScraperService {
           ".ads",
           ".social-share",
         ];
+        
         unwantedSelectors.forEach((selector) => {
-          const elements = document.querySelectorAll(selector);
-          elements.forEach((el) => el.remove());
+          const elements = doc.querySelectorAll(selector);
+          for (let i = 0; i < elements.length; i++) {
+            elements[i].remove();
+          }
         });
 
         // Try to find main content
@@ -186,9 +191,9 @@ export class ContentScraperServiceImpl implements ContentScraperService {
         let content = "";
 
         for (const selector of contentSelectors) {
-          const element = document.querySelector(selector);
-          if (element) {
-            content = element.textContent?.trim() || "";
+          const element = doc.querySelector(selector);
+          if (element && element.textContent) {
+            content = element.textContent.trim();
             if (content.length > 100) {
               break;
             }
@@ -197,7 +202,9 @@ export class ContentScraperServiceImpl implements ContentScraperService {
 
         // Fallback to body content
         if (!content || content.length < 100) {
-          content = document.body.textContent?.trim() || "";
+          if (doc.body && doc.body.textContent) {
+            content = doc.body.textContent.trim();
+          }
         }
 
         return content;
