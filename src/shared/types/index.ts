@@ -44,6 +44,27 @@ export interface ApiResponse<T> {
   error?: ErrorResponse;
 }
 
+// Streaming event types for Server-Sent Events
+export interface StreamEvent {
+  type: 'story_update' | 'story_complete' | 'story_error' | 'processing_complete' | 'error';
+  data: any;
+  timestamp: Date;
+}
+
+export interface StoryUpdateEvent extends StreamEvent {
+  type: 'story_update';
+  data: ProcessedStory;
+}
+
+export interface ProcessingCompleteEvent extends StreamEvent {
+  type: 'processing_complete';
+  data: {
+    totalProcessed: number;
+    successCount: number;
+    errorCount: number;
+  };
+}
+
 // Service interfaces for backend
 export interface HackerNewsService {
   getTopStories(): Promise<number[]>;
